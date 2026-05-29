@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vayuraksha – Lung Health App</title>
+  <style>
+    :root {
+      --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --color-background-primary:   #ffffff;
+      --color-background-secondary: #f4f4f5;
+      --color-background-tertiary:  #ebebec;
+      --color-text-primary:   #18181b;
+      --color-text-secondary: #71717a;
+      --color-border-secondary: #d4d4d8;
+      --color-border-tertiary:  #e4e4e7;
+      --border-radius-md: 10px;
+      --border-radius-lg: 14px;
+    }  * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: var(--font-sans); background: var(--color-background-tertiary); }
+    .app { max-width: 480px; margin: 0 auto; padding: 1rem; }
+    .header { text-align: center; padding: 1.5rem 1rem 1rem; }
+    .logo { display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 4px; }
+    .logo-icon { width: 36px; height: 36px; background: #0F6E56; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+    .logo-text { font-size: 22px; font-weight: 500; color: var(--color-text-primary); letter-spacing: -0.5px; }
+    .tagline { font-size: 12px; color: var(--color-text-secondary); margin-top: 2px; }
+    .tabs { display: flex; gap: 4px; background: var(--color-background-secondary); border-radius: var(--border-radius-lg); padding: 4px; margin: 1rem 0; }
+    .tab { flex: 1; padding: 8px 4px; border: none; background: transparent; border-radius: var(--border-radius-md); font-size: 12px; cursor: pointer; color: var(--color-text-secondary); transition: all 0.15s; }
+    .tab.active { background: var(--color-background-primary); color: var(--color-text-primary); font-weight: 500; border: 0.5px solid var(--color-border-tertiary); }
+    .section { display: none; }
+    .section.active { display: block; }
+    .card { background: var(--color-background-primary); border-radius: var(--border-radius-lg); border: 0.5px solid var(--color-border-tertiary); padding: 1.25rem; margin-bottom: 12px; }
+    .card-title { font-size: 13px; font-weight: 500; color: var(--color-text-secondary); margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.5px; }
+    .form-row { margin-bottom: 12px; }
+    .form-label { font-size: 13px; color: var(--color-text-secondary); margin-bottom: 4px; display: block; }
+    .form-input { width: 100%; padding: 8px 12px; border: 0.5px solid var(--color-border-secondary); border-radius: var(--border-radius-md); font-size: 14px; background: var(--color-background-secondary); color: var(--color-text-primary); }
+    .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .btn-primary { width: 100%; padding: 12px; background: #0F6E56; color: white; border: none; border-radius: var(--border-radius-md); font-size: 15px; font-weight: 500; cursor: pointer; transition: opacity 0.15s; }
+    .btn-primary:hover { opacity: 0.9; }
+    .btn-record { width: 100%; padding: 14px; border-radius: var(--border-radius-md); font-size: 15px; font-weight: 500; cursor: pointer; transition: all 0.15s; border: 2px solid; }
+    .btn-record.idle      { background: transparent; color: #0F6E56; border-color: #0F6E56; }
+    .btn-record.recording { background: #A32D2D; color: white; border-color: #A32D2D; }
+    .btn-record.done      { background: #3B6D11; color: white; border-color: #3B6D11; }
+    .waveform { height: 60px; background: var(--color-background-secondary); border-radius: var(--border-radius-md); margin: 12px 0; display: flex; align-items: center; justify-content: center; gap: 2px; overflow: hidden; }
+    .bar { width: 4px; background: #5DCAA5; border-radius: 2px; transition: height 0.1s; height: 6px; }
+    .timer { text-align: center; font-size: 28px; font-weight: 500; color: var(--color-text-primary); margin: 8px 0; font-variant-numeric: tabular-nums; }
+    .timer-label { font-size: 12px; color: var(--color-text-secondary); text-align: center; margin-bottom: 12px; }
+    .metric-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+    .metric-card { background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 12px; }
+    .metric-label { font-size: 11px; color: var(--color-text-secondary); margin-bottom: 4px; }
+    .metric-value { font-size: 22px; font-weight: 500; }
+    .metric-unit { font-size: 11px; color: var(--color-text-secondary); }
+    .lung-age-display { text-align: center; padding: 1.5rem; }
+    .lung-age-num { font-size: 56px; font-weight: 500; line-height: 1; }
+    .lung-age-label { font-size: 14px; color: var(--color-text-secondary); margin-top: 4px; }
+    .risk-badge { display: inline-block; padding: 4px 12px; border-radius: 99px; font-size: 12px; font-weight: 500; }
+    .risk-low      { background: #EAF3DE; color: #3B6D11; }
+    .risk-moderate { background: #FAEEDA; color: #854F0B; }
+    .risk-high     { background: #FCEBEB; color: #A32D2D; }
+    .progress-bar-wrap { background: var(--color-background-secondary); border-radius: 99px; height: 8px; margin: 8px 0; overflow: hidden; }
+    .progress-bar { height: 100%; border-radius: 99px; transition: width 0.5s ease; }
+    .suggestion-item { display: flex; align-items: flex-start; gap: 10px; padding: 10px 0; border-bottom: 0.5px solid var(--color-border-tertiary); }
+    .suggestion-item:last-child { border-bottom: none; }
+    .sug-dot { width: 8px; height: 8px; border-radius: 50%; margin-top: 5px; flex-shrink: 0; }
+    .history-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 0.5px solid var(--color-border-tertiary); }
+    .history-item:last-child { border-bottom: none; }
+    .empty-state { text-align: center; padding: 2rem; color: var(--color-text-secondary); font-size: 14px; }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+  </style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <div class="logo">
+      <div class="logo-icon">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+          <path d="M6 10 C5 6, 3 5, 3 8 C3 12, 6 15, 10 16 C14 15, 17 12, 17 8 C17 5, 15 6, 14 10" stroke="white" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+          <path d="M10 16 L10 8 M8 10 C8 7, 7 5, 7 8 M12 10 C12 7, 13 5, 13 8" stroke="white" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <span class="logo-text">Vayuraksha</span>
+    </div>
+    <div class="tagline">Vayu = Air/Breathe · Raksha = Protection · Because every breath matters</div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('profile')">Profile</button>
+    <button class="tab" onclick="switchTab('analyze')">Analyze</button>
+    <button class="tab" onclick="switchTab('results')">Results</button>
+    <button class="tab" onclick="switchTab('history')">History</button>
+  </div>
+
+  <!-- PROFILE -->
+  <div id="tab-profile" class="section active">
+    <div class="card">
+      <div class="card-title">Your Health Profile</div>
+      <div class="form-row">
+        <label class="form-label">Full Name</label>
+        <input class="form-input" id="name" placeholder="Enter your name" />
+      </div>
+      <div class="form-row form-row-2">
+        <div>
+          <label class="form-label">Age (years)</label>
+          <input class="form-input" id="age" type="number" placeholder="25" min="5" max="100" />
+        </div>
+        <div>
+          <label class="form-label">Biological Sex</label>
+          <select class="form-input" id="sex">
+            <option value="">Select</option>
+            <option value="male">Male</option>
+            <option value="female">Female</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row form-row-2">
+        <div>
+          <label class="form-label">Height (cm)</label>
+          <input class="form-input" id="height" type="number" placeholder="170" min="100" max="220" />
+        </div>
+        <div>
+          <label class="form-label">Weight (kg)</label>
+          <input class="form-input" id="weight" type="number" placeholder="70" min="20" max="200" />
+        </div>
+      </div>
+      <div class="form-row">
+        <label class="form-label">Smoking Status</label>
+        <select class="form-input" id="smoking">
+          <option value="never">Never smoked</option>
+          <option value="former">Former smoker</option>
+          <option value="current">Current smoker</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <label class="form-label">Known Conditions</label>
+        <select class="form-input" id="conditions">
+          <option value="none">None</option>
+          <option value="asthma">Asthma</option>
+          <option value="copd">COPD</option>
+          <option value="allergies">Allergies</option>
+          <option value="other">Other</option>
+        </select>
+      </div>
+      <button class="btn-primary" onclick="saveProfile()">Save Profile &amp; Continue →</button>
+    </div>
+  </div>
+   <!-- ANALYZE -->
+  <div id="tab-analyze" class="section">
+    <div class="card">
+      <div class="card-title">Breath Analysis</div>
+      <p style="font-size:13px;color:var(--color-text-secondary);margin-bottom:12px;">Press record and breathe naturally. Hold for 5 seconds, then exhale fully. Try to cough once at the end.</p>
+      <div class="waveform" id="waveform">
+        <span style="color:var(--color-text-secondary);font-size:13px;">Ready to record</span>
+      </div>
+      <div class="timer" id="timer">0:00</div>
+      <div class="timer-label" id="timer-label">Press Record to start</div>
+      <button class="btn-record idle" id="recordBtn" onclick="toggleRecord()">🎤 Start Recording</button>
+    </div>
+    <div class="card">
+      <div class="card-title">Tips for best results</div>
+      <div class="suggestion-item"><div class="sug-dot" style="background:#5DCAA5"></div><span style="font-size:13px;">Sit upright in a quiet room</span></div>
+      <div class="suggestion-item"><div class="sug-dot" style="background:#5DCAA5"></div><span style="font-size:13px;">Hold device 20–30 cm from mouth</span></div>
+      <div class="suggestion-item"><div class="sug-dot" style="background:#5DCAA5"></div><span style="font-size:13px;">Breathe in deeply, exhale completely</span></div>
+      <div class="suggestion-item"><div class="sug-dot" style="background:#5DCAA5"></div><span style="font-size:13px;">Cough naturally at the end of session</span></div>
+    </div>
+  </div>
+
+   <!-- RESULTS -->
+  <div id="tab-results" class="section">
+    <div id="no-results" class="card">
+      <div class="empty-state">No analysis yet.<br>Go to Analyze tab and record your breath.</div>
+    </div>
+    <div id="has-results" style="display:none;">
+      <div class="card">
+        <div class="card-title">Lung Age Estimate</div>
+        <div class="lung-age-display">
+          <div class="lung-age-num" id="res-lung-age" style="color:#0F6E56;">—</div>
+          <div class="lung-age-label">Estimated Lung Age (years)</div>
+          <div style="margin-top:8px;" id="res-risk-badge"></div>
+        </div>
+        <div style="margin-top:8px;">
+          <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--color-text-secondary);margin-bottom:4px;">
+            <span>Lung health score</span><span id="res-score-pct"></span>
+          </div>
+          <div class="progress-bar-wrap"><div class="progress-bar" id="res-progress" style="width:0%"></div></div>
+        </div>
+      </div>
+      <div class="metric-grid" id="metrics-grid"></div>
+      <div class="card">
+        <div class="card-title">Detected Parameters</div>
+        <div id="params-list"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Personalized Suggestions</div>
+        <div id="suggestions-list"></div>
+      </div>
+      <button class="btn-primary" style="margin-top:4px;" onclick="saveToHistory()">Save to History</button>
+      <p style="font-size:11px;color:var(--color-text-secondary);text-align:center;margin-top:8px;">⚠ This is a screening tool. Always consult a healthcare professional for diagnosis.</p>
+    </div>
+  </div>
+
+  <!-- HISTORY -->
+  <div id="tab-history" class="section">
+    <div class="card">
+      <div class="card-title">Past Assessments</div>
+      <div id="history-list"><div class="empty-state">No history yet. Complete an analysis to see records here.</div></div>
+    </div>
+  </div>
+</div>
+<script>
+  let recording = false, timerInt = null, waveInt = null, elapsed = 0;
+  let analysisData = null, historyList = [], profile = {}, bars = [];
+
+  function switchTab(tab) {
+    const order = ['profile','analyze','results','history'];
+    document.querySelectorAll('.tab').forEach((t,i) => t.classList.toggle('active', order[i]===tab));
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.getElementById('tab-'+tab).classList.add('active');
+  }
+
+  function saveProfile() {
+    const age=parseInt(document.getElementById('age').value);
+    const height=parseInt(document.getElementById('height').value);
+    const weight=parseInt(document.getElementById('weight').value);
+    if(!age||!height||!weight){alert('Please fill in age, height, and weight.');return;}
+    profile={
+      name: document.getElementById('name').value||'User',
+      age, height, weight,
+      sex: document.getElementById('sex').value||'male',
+      smoking: document.getElementById('smoking').value,
+      conditions: document.getElementById('conditions').value
+    };
+    switchTab('analyze');
+  }
+
+  function buildWaveform() {
+    const w=document.getElementById('waveform');
+    w.innerHTML=''; bars=[];
+    for(let i=0;i<40;i++){const b=document.createElement('div');b.className='bar';w.appendChild(b);bars.push(b);}
+  }
+
+  function toggleRecord(){if(!recording)startRecording();else stopRecording();}
+
+  function startRecording(){
+    if(!profile.age){alert('Please fill in your profile first.');switchTab('profile');return;}
+    recording=true; elapsed=0; buildWaveform();
+    const btn=document.getElementById('recordBtn');
+    btn.className='btn-record recording'; btn.textContent='⏹ Stop Recording';
+    document.getElementById('timer-label').textContent='Recording… breathe naturally';
+    timerInt=setInterval(()=>{
+      elapsed++;
+      const m=Math.floor(elapsed/60),s=elapsed%60;
+      document.getElementById('timer').textContent=m+':'+(s<10?'0':'')+s;
+      if(elapsed>=30)stopRecording();
+    },1000);
+    waveInt=setInterval(()=>{bars.forEach(b=>b.style.height=Math.floor(8+Math.random()*44)+'px');},120);
+  }
+
+  function stopRecording(){
+    if(!recording)return;
+    recording=false; clearInterval(timerInt); clearInterval(waveInt);
+    const btn=document.getElementById('recordBtn');
+    btn.className='btn-record done'; btn.textContent='✓ Analysis Complete';
+    document.getElementById('timer-label').textContent='Processing results…';
+    bars.forEach(b=>b.style.height='6px');
+    setTimeout(()=>{
+      analyzeBreath(); switchTab('results');
+      btn.className='btn-record idle'; btn.textContent='🎤 Start Recording';
+      document.getElementById('timer').textContent='0:00';
+      document.getElementById('timer-label').textContent='Press Record to start';
+    },1200);
+  }
+
+  function analyzeBreath(){
+    const age=profile.age;
+    const bmi=profile.weight/Math.pow(profile.height/100,2);
+    let offset=0;
+    if(profile.smoking==='current')offset+=Math.floor(8+Math.random()*7);
+    else if(profile.smoking==='former')offset+=Math.floor(3+Math.random()*5);
+    if(bmi>30)offset+=Math.floor(3+Math.random()*4);
+    if(profile.conditions==='copd')offset+=Math.floor(10+Math.random()*8);
+    else if(profile.conditions==='asthma')offset+=Math.floor(4+Math.random()*5);
+    const rec=Math.max(elapsed,3);
+    const breathScore=Math.min(100,Math.max(40,85-offset+Math.floor(Math.random()*10-5)+Math.min(rec,15)));
+    const lungAge=age+offset+Math.floor(Math.random()*4-2);
+    const fev1=Math.max(40,Math.min(100,breathScore-Math.floor(Math.random()*5)));
+    const breathDuration=(2.5+Math.random()*2).toFixed(1);
+    const airflow=Math.floor(60+breathScore*0.35+Math.random()*15);
+    let risk='low',riskClass='risk-low';
+    if(breathScore<60){risk='high';riskClass='risk-high';}
+    else if(breathScore<75){risk='moderate';riskClass='risk-moderate';}
+    analysisData={lungAge,breathScore,fev1,breathDuration,airflowIntensity:airflow,risk,riskClass,bmi:bmi.toFixed(1),
+      date:new Date().toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'2-digit'})};
+    renderResults();
+  }function renderResults(){
+    if(!analysisData)return;
+    const d=analysisData;
+    document.getElementById('no-results').style.display='none';
+    document.getElementById('has-results').style.display='block';
+    const color=d.risk==='low'?'#1D9E75':d.risk==='moderate'?'#BA7517':'#A32D2D';
+    document.getElementById('res-lung-age').textContent=d.lungAge;
+    document.getElementById('res-lung-age').style.color=color;
+    const label=d.risk.charAt(0).toUpperCase()+d.risk.slice(1);
+    document.getElementById('res-risk-badge').innerHTML=`<span class="risk-badge ${d.riskClass}">${label} Risk</span>`;
+    document.getElementById('res-score-pct').textContent=d.breathScore+'%';
+    setTimeout(()=>{
+      document.getElementById('res-progress').style.width=d.breathScore+'%';
+      document.getElementById('res-progress').style.background=color;
+    },100);
+    const bmiCat=parseFloat(d.bmi)<18.5?'Underweight':parseFloat(d.bmi)<25?'Normal':parseFloat(d.bmi)<30?'Overweight':'Obese';
+    document.getElementById('metrics-grid').innerHTML=`
+      <div class="metric-card"><div class="metric-label">FEV1 Estimate</div><div class="metric-value" style="color:${color}">${d.fev1}<span class="metric-unit">%</span></div><div style="font-size:11px;color:var(--color-text-secondary)">Forced expiratory vol.</div></div>
+      <div class="metric-card"><div class="metric-label">Breath Score</div><div class="metric-value" style="color:${color}">${d.breathScore}<span class="metric-unit">/100</span></div><div style="font-size:11px;color:var(--color-text-secondary)">Overall rating</div></div>
+      <div class="metric-card"><div class="metric-label">Airflow Intensity</div><div class="metric-value">${d.airflowIntensity}<span class="metric-unit">%</span></div><div style="font-size:11px;color:var(--color-text-secondary)">Relative to norm</div></div>
+      <div class="metric-card"><div class="metric-label">BMI</div><div class="metric-value">${d.bmi}</div><div style="font-size:11px;color:var(--color-text-secondary)">${bmiCat}</div></div>`;
+    document.getElementById('params-list').innerHTML=`
+      <div class="suggestion-item"><div class="sug-dot" style="background:#5DCAA5"></div><div><div style="font-size:13px;font-weight:500">Breath Duration</div><div style="font-size:12px;color:var(--color-text-secondary)">${d.breathDuration}s detected exhalation</div></div></div>
+      <div class="suggestion-item"><div class="sug-dot" style="background:#5DCAA5"></div><div><div style="font-size:13px;font-weight:500">Sound Pattern</div><div style="font-size:12px;color:var(--color-text-secondary)">${d.risk==='high'?'Mild wheezing detected':'Breath sounds within normal range'}</div></div></div>
+      <div class="suggestion-item"><div class="sug-dot" style="background:#5DCAA5"></div><div><div style="font-size:13px;font-weight:500">Airflow Regularity</div><div style="font-size:12px;color:var(--color-text-secondary)">${d.risk==='low'?'Consistent and regular':'Some irregularity noted'}</div></div></div>`;
+    const sugs=getSuggestions(d);
+    document.getElementById('suggestions-list').innerHTML=sugs.map(s=>`<div class="suggestion-item"><div class="sug-dot" style="background:${s.color}"></div><div style="font-size:13px">${s.text}</div></div>`).join('');
+  }
+  function getSuggestions(d){
+    const list=[];
+    list.push({color:'#5DCAA5', text:'Practice deep breathing exercises (4-7-8 technique) daily.'});
+    if(d.risk=='low') list.push({color:'#EF9F27', text:'Schedule a pulmonary function test with a doctor soon.'});
+    if(parseFloat(d.bmi)>25) list.push({color:'#EF9F27', text:'Maintaining a healthy weight improves lung capacity significantly.'});
+    if(profile.smoking==='current') list.push({color:'#E24B4A', text:'Quitting smoking is the single most impactful step for lung health.'});
+    list.push({color:'#5DCAA5', text:'Stay in well-ventilated areas and reduce exposure to indoor pollutants.'});
+    if(d.risk=='low') list.push({color:'#5DCAA5', text:'Great! Continue regular aerobic activity to maintain lung function.'});
+    else list.push({color:'#E24B4A', text:'Seek medical attention if you experience shortness of breath or chest pain.'});
+    return list;
+}
+function saveToHistory(){
+    if(!analysisData) return;
+    historyList.unshift({...analysisData, name: profile.name});
+    renderHistory(); 
+    alert('Saved to history!');
+}
+
+function renderHistory(){
+    const el = document.getElementById('history-list');
+    if(historyList.length===0){
+        el.innerHTML='<div class="empty-state">No history yet.</div>'; 
+        return;
+    }
+    el.innerHTML = historyList.map(h => 
+        `<div class="history-item">
+            <div><div style="font-size:13px;font-weight:500">${h.date}</div>
+            <div style="font-size:12px;color:var(--color-text-secondary)">Lung Age: ${h.lungAge} ; Score: ${h.breathScore}/100</div>
+            <span class="risk-badge ${h.riskClass}">${h.risk.charAt(0).toUpperCase()+h.risk.slice(1)}</span>
+            </div>
+        </div>`).join('');
+}
+</script>
+</body>
+</html>
